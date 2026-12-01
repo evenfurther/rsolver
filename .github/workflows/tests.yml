@@ -64,6 +64,8 @@ jobs:
       - run: cargo test --tests --benches
       - run: cargo +nightly update -Zminimal-versions
         name: Set dependencies to the minimal version allowed
+      # sharded-slab accepts lazy_static 1.0, whose macro fails in Rust 2018 and later.
+      - run: cargo +stable update -p lazy_static --precise 1.5.0
       - run: cargo +stable test --tests --benches
 
   fmt:
