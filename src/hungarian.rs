@@ -348,3 +348,70 @@ impl Hungarian<'_> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::{Project, Student};
+
+    fn project(id: usize, occurrences: u32) -> Project {
+        Project {
+            id: ProjectId(id),
+            name: format!("Project {id}"),
+            min_students: 2,
+            max_students: 2,
+            max_occurrences: occurrences,
+        }
+    }
+
+    fn student(id: usize, choices: &[usize], pinned: Option<usize>) -> Student {
+        Student::new(
+            StudentId(id),
+            format!("Student {id}"),
+            String::new(),
+            choices.iter().copied().map(ProjectId).collect(),
+            pinned.into_iter().map(|p| (ProjectId(p), 1000)).collect(),
+        )
+    }
+
+    const CONFIG: Config = Config {
+        rank_mult: None,
+        rank_pow: None,
+    };
+
+    #[test]
+    fn assigns_pinned_and_non_voting_students_in_valid_groups() {
+        let mut assignments = Assignments::new(
+            vec![
+                student(0, &[0, 1], Some(0)),
+                student(1, &[0, 1], None),
+                student(2, &[1, 0], None),
+                student(3, &[], None),
+            ],
+            vec![project(0, 2), project(1, 1)],
+        );
+        assign(&mut assignments, &CONFIG).unwrap();
+        assert_eq!(assignments.project_for(StudentId(0)), Some(ProjectId(0)));
+        assert_eq!(assignments.unassigned_students(), []);
+        crate::checks::ensure_acceptable(&assignments).unwrap();
+        for student in assignments.all_students() {
+            assert_eq!(
+                assignments
+                    .all_projects()
+                    .iter()
+                    .filter(|&&project| assignments.students_for(project).contains(&student))
+                    .count(),
+                1
+            );
+        }
+    }
+
+    #[test]
+    fn rejects_insufficient_capacity() {
+        let mut assignments = Assignments::new(
+            (0..3).map(|id| student(id, &[0], None)).collect(),
+            vec![project(0, 1)],
+        );
+        assert!(assign(&mut assignments, &CONFIG).is_err());
+    }
+}
