@@ -958,9 +958,9 @@ dependencies = [
 
 [[package]]
 name = "pathfinding"
-version = "4.18.0"
+version = "4.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36765c42a6e57f3e0f5e7675c5c1e76c5cc277103725169f4e54c3bed55665ef"
+checksum = "51a66f568ef53cc501f2f5316e17bc5e6e99af9827a939280fbc32c1108a45cd"
 dependencies = [
  "deprecate-until",
  "indexmap",
